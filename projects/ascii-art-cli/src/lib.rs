@@ -1,9 +1,9 @@
 mod errors;
 
-use std::path::PathBuf;
-use clap::{Parser, Subcommand};
-
 pub use crate::errors::{CliError, CliErrorKind, Result};
+use ascii_core::{ImageConfig, ImageConverter, TextConfig, TextConverter};
+use clap::{Parser, Subcommand};
+use std::path::PathBuf;
 
 #[derive(Parser, Debug)]
 #[command(author, version, about)]
@@ -57,13 +57,25 @@ impl AsciiArt {
         let cli = Self::parse();
         match cli.command {
             Commands::Image { input, output, width, height } => {
-                // TODO: 实现图片转换逻辑
+                let renderer = ImageConverter::new(ImageConfig {
+                    cell_size: 0,
+                    width,
+                    height,
+                    charset: "".to_string(),
+                    font_family: "".to_string(),
+                });
                 Ok(())
-            },
+            }
             Commands::Text { input, output, width, height, spacing, line_spacing } => {
-                // TODO: 实现文本转换逻辑
+                let renderer = TextConverter::new(TextConfig {
+                    width,
+                    height,
+                    col_spacing: spacing,
+                    row_spacing: line_spacing,
+                    font_family: "".to_string(),
+                });
                 Ok(())
-            },
+            }
         }
     }
 }

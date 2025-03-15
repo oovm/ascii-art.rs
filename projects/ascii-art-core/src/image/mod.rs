@@ -1,7 +1,5 @@
 use crate::errors::{AsciiErrorKind, Result};
 
-
-
 /// 图片转字符画的配置
 #[derive(Debug, Clone)]
 pub struct ImageConfig {
@@ -24,7 +22,7 @@ impl Default for ImageConfig {
 }
 
 /// 图片转字符画
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct ImageConverter {
     config: ImageConfig,
 }
@@ -35,14 +33,9 @@ impl ImageConverter {
         Self { config }
     }
 
-    /// 使用默认配置创建转换器
-    pub fn default() -> Self {
-        Self { config: ImageConfig::default() }
-    }
-
     /// 将图片转换为字符画
     pub fn convert(&self, image_data: &[u8]) -> Result<String> {
-        use image::{ImageBuffer, Luma, DynamicImage, GenericImageView};
+        use image::GenericImageView;
 
         // 加载图片数据
         let img = image::load_from_memory(image_data).map_err(|_| AsciiErrorKind::ImageLoadError)?;
@@ -53,7 +46,8 @@ impl ImageConverter {
             let width = self.config.width * self.config.cell_size;
             let height = (width as f32 / aspect_ratio) as u32;
             (width, height)
-        } else {
+        }
+        else {
             (self.config.width, self.config.height)
         };
 

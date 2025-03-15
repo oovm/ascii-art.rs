@@ -22,7 +22,7 @@ impl Default for TextConfig {
 }
 
 /// 文本转字符画
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct TextConverter {
     config: TextConfig,
 }
@@ -32,12 +32,7 @@ impl TextConverter {
     pub fn new(config: TextConfig) -> Self {
         Self { config }
     }
-
-    /// 使用默认配置创建转换器
-    pub fn default() -> Self {
-        Self { config: TextConfig::default() }
-    }
-
+    
     /// 将文本转换为字符画
     pub fn convert(&self, text: &str) -> Result<String> {
         // TODO: 实现文本转换逻辑

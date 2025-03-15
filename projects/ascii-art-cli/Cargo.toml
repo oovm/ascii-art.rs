@@ -17,6 +17,11 @@ exclude = ["package.json", "tests/**"]
 clap = { version = "4.5.32", features = ["derive"] }
 clap_derive = "4.5.32"
 
+
+[dependencies.ascii-core]
+version = "*"
+path = "../ascii-art-core"
+
 [dev-dependencies]
 
 [features]
