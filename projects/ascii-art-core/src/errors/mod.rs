@@ -1,6 +1,7 @@
 use std::{
     error::Error,
     fmt::{Debug, Display, Formatter},
+    path::Path,
 };
 
 mod convert;
@@ -15,9 +16,20 @@ pub struct AsciiError {
     pub(crate) kind: Box<AsciiErrorKind>,
 }
 
+impl AsciiError {
+    pub fn io_error(path: &Path, e: std::io::Error) -> Self {
+        AsciiErrorKind::IoError { path: path.to_string_lossy().to_string(), message: e.to_string() }.into()
+    }
+}
+
 /// The kind of [AsciiError].
-#[derive(Debug, Copy, Clone)]
+#[derive(Debug, Clone)]
 pub enum AsciiErrorKind {
+    IoError {
+        path: String,
+        message: String,
+    },
+
     /// 图片加载失败
     ImageLoadError,
     /// 图片处理失败
@@ -31,4 +43,3 @@ pub enum AsciiErrorKind {
     /// 未知错误
     UnknownError,
 }
-
