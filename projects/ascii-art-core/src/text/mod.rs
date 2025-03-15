@@ -8,23 +8,21 @@ pub struct TextConfig {
     /// 输出高度
     pub height: u32,
     /// 字符间距
-    pub spacing: f32,
+    pub col_spacing: f32,
     /// 行间距
-    pub line_spacing: f32,
+    pub row_spacing: f32,
+    /// 字体族
+    pub font_family: String,
 }
 
 impl Default for TextConfig {
     fn default() -> Self {
-        Self {
-            width: 80,
-            height: 40,
-            spacing: 1.0,
-            line_spacing: 1.2,
-        }
+        Self { width: 80, height: 40, col_spacing: 1.0, row_spacing: 1.2, font_family: "".to_string() }
     }
 }
 
 /// 文本转字符画
+#[derive(Debug, Clone)]
 pub struct TextConverter {
     config: TextConfig,
 }
@@ -37,24 +35,18 @@ impl TextConverter {
 
     /// 使用默认配置创建转换器
     pub fn default() -> Self {
-        Self {
-            config: TextConfig::default(),
-        }
+        Self { config: TextConfig::default() }
     }
 
     /// 将文本转换为字符画
     pub fn convert(&self, text: &str) -> Result<String> {
         // TODO: 实现文本转换逻辑
-        Err(AsciiError {
-            kind: Box::new(AsciiErrorKind::TextProcessError),
-        })
+        Err(AsciiError { kind: Box::new(AsciiErrorKind::TextProcessError) })
     }
 
     /// 计算字符的宽度
     fn char_width(&self, c: char) -> Result<f32> {
         // TODO: 实现字符宽度计算
-        Err(AsciiError {
-            kind: Box::new(AsciiErrorKind::CharWidthError),
-        })
+        Err(AsciiError { kind: Box::new(AsciiErrorKind::CharWidthError) })
     }
 }
