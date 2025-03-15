@@ -15,6 +15,8 @@ exclude = ["package.json", "tests/**"]
 
 [dependencies]
 image = "0.25.5"
+fontdb = "0.16.0"
+rusttype = "0.9.3"
 
 [dev-dependencies]
 

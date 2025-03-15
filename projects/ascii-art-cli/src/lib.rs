@@ -53,9 +53,8 @@ enum Commands {
 }
 
 impl AsciiArt {
-    pub fn run() -> Result<()> {
-        let cli = Self::parse();
-        match cli.command {
+    pub fn run(self) -> Result<()> {
+        match self.command {
             Commands::Image { input, output, width, height } => {
                 let renderer = ImageConverter::new(ImageConfig {
                     cell_size: 0,

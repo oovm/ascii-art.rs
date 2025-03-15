@@ -1,8 +1,13 @@
 use ascii_art::AsciiArt;
+use clap::Parser;
 
 fn main() {
-    if let Err(e) = AsciiArt::run() {
-        eprintln!("Error: {}", e);
-        std::process::exit(1);
+    let cli = AsciiArt::parse();
+    match cli.run() {
+        Err(e) => {
+            eprintln!("Error: {}", e);
+            std::process::exit(1);
+        }
+        Ok(..) => {}
     }
 }
