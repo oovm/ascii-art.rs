@@ -38,6 +38,9 @@ impl Display for AsciiErrorKind {
             AsciiErrorKind::IoError { path, message } => {
                 write!(f, "IoError: {}\nat {}", message, path)
             }
+            AsciiErrorKind::CustomError { r#type, message } => {
+                    write!(f, "CustomError: {}\n{}", r#type, message)
+            }
         }
     }
 }
