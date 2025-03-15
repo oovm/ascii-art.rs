@@ -14,7 +14,8 @@ edition = "2021"
 exclude = ["package.json", "tests/**"]
 
 [dependencies]
-clap = "4.5.32"
+clap = { version = "4.5.32", features = ["derive"] }
+clap_derive = "4.5.32"
 
 [dev-dependencies]
 

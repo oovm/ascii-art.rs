@@ -3,6 +3,7 @@ resolver = "2"
 members = ["projects/*"]
 default-members = [
     "projects/ascii-art-cli",
+    "projects/ascii-art-core",
 ]
 exclude = [
     "projects/.DS_Store",

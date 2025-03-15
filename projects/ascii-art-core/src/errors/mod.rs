@@ -18,6 +18,16 @@ pub struct AsciiError {
 /// The kind of [AsciiError].
 #[derive(Debug, Copy, Clone)]
 pub enum AsciiErrorKind {
-    /// An unknown error.
+    /// 图片加载失败
+    ImageLoadError,
+    /// 图片处理失败
+    ImageProcessError,
+    /// 文本处理错误
+    TextProcessError,
+    /// 字符宽度计算错误
+    CharWidthError,
+    /// 输出错误
+    OutputError,
+    /// 未知错误
     UnknownError,
 }
