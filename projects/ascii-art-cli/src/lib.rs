@@ -58,7 +58,7 @@ impl AsciiArt {
     /// 生成PNG格式的ASCII艺术
     fn generate_png_ascii_art(&self, ascii_art: &str, output_path: &PathBuf, width: u32, height: u32) -> Result<()> {
         use image::{Rgb, RgbImage};
-        use rusttype::{Font, Scale};
+        use ab_glyph::{FontRef, PxScale, Font, point};
 
         // 创建一个新的RGB图像
         let mut img = RgbImage::new(width * 10, height * 20); // 根据字符数量和字体大小调整图像尺寸
@@ -70,13 +70,13 @@ impl AsciiArt {
 
         // 加载字体
         let font_data = include_bytes!("../../../assets/DejaVuSansMono.ttf");
-        let font = match Font::try_from_bytes(font_data as &[u8]) {
-            Some(s) => s,
-            None => Err(AsciiError::custom_error("font", "missing font"))?,
+        let font = match FontRef::try_from_slice(font_data as &[u8]) {
+            Ok(s) => s,
+            Err(_) => Err(AsciiError::custom_error("font", "missing font"))?,
         };
 
         // 设置字体大小
-        let scale = Scale::uniform(15.0);
+        let px_scale = PxScale::from(15.0);
 
         // 绘制ASCII字符
         let mut y = 10.0;
@@ -84,7 +84,7 @@ impl AsciiArt {
             let mut x = 10.0;
             for c in line.chars() {
                 // 绘制字符
-                imageproc::drawing::draw_text_mut(&mut img, Rgb([0, 0, 0]), x as i32, y as i32, scale, &font, &c.to_string());
+                imageproc::drawing::draw_text_mut(&mut img, Rgb([0, 0, 0]), x as i32, y as i32, px_scale, &font, &c.to_string());
                 x += 10.0; // 字符间距
             }
             y += 20.0; // 行间距

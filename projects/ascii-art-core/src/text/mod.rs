@@ -1,6 +1,6 @@
 use crate::errors::{AsciiError, AsciiErrorKind, Result};
 use fontdb::Database;
-use rusttype::{point, Font, Scale};
+use ab_glyph::{Font, FontRef, ScaleFont, Point, PxScale};
 use std::sync::OnceLock;
 
 static FONT_DB: OnceLock<Database> = OnceLock::new();
@@ -92,23 +92,33 @@ impl TextConverter {
             ..Default::default()
         };
 
-        let font_id = db.query(&query).ok_or_else(|| {
-            AsciiError { kind: Box::new(AsciiErrorKind::CharWidthError) }
-        })?;
+        // 查询字体，如果指定字体不存在，尝试使用系统默认字体
+        let font_id = db.query(&query).or_else(|| db.query(&fontdb::Query::default()))
+            .ok_or_else(|| AsciiError { kind: Box::new(AsciiErrorKind::CharWidthError) })?;
 
         let font_data = db.with_face_data(font_id, |data, _| data.to_vec())
             .ok_or_else(|| AsciiError { kind: Box::new(AsciiErrorKind::CharWidthError) })?;
 
-        let font = Font::try_from_vec(font_data)
-            .ok_or_else(|| AsciiError { kind: Box::new(AsciiErrorKind::CharWidthError) })?;
+        // 使用ab_glyph加载字体
+        let font = FontRef::try_from_slice(&font_data)
+            .map_err(|_| AsciiError { kind: Box::new(AsciiErrorKind::CharWidthError) })?;
 
-        let scale = Scale::uniform(self.config.height as f32);
-        let v_metrics = font.v_metrics(scale);
-        let offset = point(0.0, v_metrics.ascent);
-
-        let glyph = font.glyph(c).scaled(scale).positioned(offset);
-        Ok(glyph.pixel_bounding_box()
-            .map(|bb| bb.width() as f32)
-            .unwrap_or(0.0))
+        // 设置字体大小
+        let px_scale = PxScale::from(self.config.height as f32);
+        
+        // 获取字形并计算宽度
+        let scaled_font = font.as_scaled(px_scale);
+        let glyph = scaled_font.scaled_glyph(c);
+        let h_advance = scaled_font.h_advance(glyph.id);
+        
+        // 如果有轮廓，使用轮廓宽度；否则使用水平前进值
+        let width = if let Some(outlined) = scaled_font.outline_glyph(glyph) {
+            let bounds = outlined.px_bounds();
+            bounds.width()
+        } else {
+            h_advance
+        };
+        
+        Ok(width)
     }
 }
